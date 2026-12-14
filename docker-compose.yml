@@ -1,0 +1,57 @@
+# Quick start:  export JWT_SECRET=$(openssl rand -base64 48) POSTGRES_PASSWORD=$(openssl rand -hex 16)
+#               docker compose up -d --build
+# Then open http://localhost:3000 (demo login: demo@example.com / demo12345).
+#
+# The SQL files in db/ run automatically the FIRST time the database volume is created
+# (schema → analytics functions → plans/seed → demo store). Remove the 04-demo.sql line
+# for a clean install. To re-run them: docker compose down -v (deletes all data!).
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: maret
+      POSTGRES_USER: maret
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/functions.sql:/docker-entrypoint-initdb.d/02-functions.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/03-seed.sql:ro
+      - ./db/demo.sql:/docker-entrypoint-initdb.d/04-demo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maret -d maret"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+        NEXT_PUBLIC_STORE_URL_MODE: ${NEXT_PUBLIC_STORE_URL_MODE:-path}
+        NEXT_PUBLIC_APP_DOMAIN: ${NEXT_PUBLIC_APP_DOMAIN:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://maret:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/maret
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (openssl rand -base64 48)}
+      # Plain http on localhost: the auth cookie must not be Secure-only. Set true behind HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      UPLOAD_DIR: /data/uploads
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      RAJAONGKIR_API_KEY: ${RAJAONGKIR_API_KEY:-}
+    volumes:
+      - uploads:/data/uploads
+
+volumes:
+  db-data:
+  uploads:
