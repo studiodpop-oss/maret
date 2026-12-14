@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg">
+    <img src="docs/brand/logo-light.svg" alt="maret.in" height="64">
+  </picture>
+</p>
+
 # maret.in
 
 **Kasir + toko online untuk UMKM Indonesia.** *Point-of-sale and online store in one app.*
