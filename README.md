@@ -19,6 +19,13 @@ password auth, no vendor lock-in. The UI is in Indonesian.
 
 Built by dpopstudio (https://dpopstudio.co). Licensed under AGPL-3.0.
 
+### Live demo
+
+**https://demo.maret.in** (login `demo@example.com` / `demo12345`, public store: https://demo.maret.in/store-preview/demo)
+
+The demo is public and shared: please don't enter real personal data. All data is wiped and
+reset to the sample store every night at 00:00 WIB (UTC+7).
+
 ---
 
 ## Screenshots
